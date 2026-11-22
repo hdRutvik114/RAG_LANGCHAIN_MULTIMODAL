@@ -1,8 +1,10 @@
 import fitz
 from pathlib import Path
 from langchain_core.documents import Document
+from langsmith import traceable
 
 
+@traceable(name="load_pdf_documents", run_type="parser")
 def load_pdf_documents(file_path: str) -> list[Document]:
     path = Path(file_path)
 
