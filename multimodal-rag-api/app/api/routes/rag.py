@@ -1,5 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
+from langsmith import traceable
+
 from app.api.dependencies import get_rag_service
 from app.services.rag_service import RAGService
 
@@ -14,6 +16,7 @@ class QueryRequest(BaseModel):
 
 
 @router.post("/query")
+@traceable(name="query_rag", run_type="chain")
 def query_rag(
     request: QueryRequest,
     rag_service: RAGService = Depends(get_rag_service),
