@@ -50,5 +50,5 @@ def get_rag_service() -> RAGService:
     return RAGService(
         retrieval_service=get_retrieval_service(),
         generation_service=get_generation_service(),
-        bm25_retriever=get_bm25_retriever(),
+        # bm25_retriever=get_bm25_retriever(),
     )
