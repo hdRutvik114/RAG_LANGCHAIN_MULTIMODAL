@@ -1,4 +1,5 @@
 from sentence_transformers import CrossEncoder
+from langsmith import traceable
 
 
 class CrossEncoderReranker:
@@ -8,6 +9,7 @@ class CrossEncoderReranker:
     ):
         self.model = CrossEncoder(model_name)
 
+    @traceable(name="cross_encoder_rerank", run_type="chain")
     def rerank(
         self,
         query: str,
