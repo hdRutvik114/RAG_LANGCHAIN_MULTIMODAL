@@ -1,11 +1,18 @@
+
 from datetime import datetime
 
-from sqlalchemy import DateTime, String, Text, func
-from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import (
-    DateTime, String, Text, func,
-    ForeignKey, UniqueConstraint,
+    DateTime,
+    ForeignKey,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+    text,
 )
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
 from app.core.database import Base
 
 
@@ -33,7 +40,9 @@ class Document(Base):
     error_message: Mapped[str | None] = mapped_column(Text, nullable=True)
 
     created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), server_default=func.now(), nullable=False
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
     )
 
     updated_at: Mapped[datetime] = mapped_column(
@@ -42,8 +51,57 @@ class Document(Base):
         onupdate=func.now(),
         nullable=False,
     )
-    
-    
+
+
+class DocumentAsset(Base):
+    __tablename__ = "document_assets"
+
+    id: Mapped[int] = mapped_column(primary_key=True, index=True)
+
+    asset_id: Mapped[str] = mapped_column(
+        String(64), unique=True, index=True, nullable=False
+    )
+
+    document_id: Mapped[str] = mapped_column(
+        String(64),
+        ForeignKey("documents.document_id"),
+        index=True,
+        nullable=False,
+    )
+
+    page: Mapped[int | None] = mapped_column(nullable=True)
+
+    asset_type: Mapped[str] = mapped_column(
+        String(32), nullable=False
+    )
+
+    storage_key: Mapped[str] = mapped_column(
+        String(1024), nullable=False
+    )
+
+    mime_type: Mapped[str] = mapped_column(
+        String(127), nullable=False
+    )
+
+    content_hash: Mapped[str] = mapped_column(
+        String(64), nullable=False
+    )
+
+    asset_metadata: Mapped[dict] = mapped_column(
+        "metadata",
+        JSONB,
+        nullable=False,
+        default=dict,
+        server_default=text("'{}'::jsonb"),
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        server_default=func.now(),
+        nullable=False,
+    )
+
+
 class DocumentChunk(Base):
     __tablename__ = "document_chunks"
 
@@ -78,6 +136,28 @@ class DocumentChunk(Base):
     text: Mapped[str] = mapped_column(Text, nullable=False)
 
     page: Mapped[int | None] = mapped_column(nullable=True)
+
+    content_type: Mapped[str] = mapped_column(
+        String(32),
+        nullable=False,
+        default="text",
+        server_default=text("'text'"),
+    )
+
+    asset_id: Mapped[str | None] = mapped_column(
+        String(64),
+        ForeignKey("document_assets.asset_id"),
+        nullable=True,
+        index=True,
+    )
+
+    chunk_metadata: Mapped[dict] = mapped_column(
+        "metadata",
+        JSONB,
+        nullable=False,
+        default=dict,
+        server_default=text("'{}'::jsonb"),
+    )
 
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
