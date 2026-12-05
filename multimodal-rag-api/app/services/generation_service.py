@@ -1,6 +1,7 @@
 from langchain_core.language_models import BaseChatModel
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
+from langsmith import traceable
 
 
 class GenerationService:
@@ -31,6 +32,7 @@ Document context:
 
         self.chain = self.prompt | self.chat_model | StrOutputParser()
 
+    @traceable(name="generate_answer", run_type="llm")
     def generate(self, question: str, context: str) -> str:
         if not question.strip():
             raise ValueError("Question cannot be empty")

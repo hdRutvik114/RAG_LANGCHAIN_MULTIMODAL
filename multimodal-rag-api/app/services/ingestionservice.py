@@ -3,6 +3,7 @@ import hashlib
 from pathlib import Path
 
 from langchain_core.documents import Document
+from langsmith import traceable
 
 from app.core.database import SessionLocal
 from app.embeddings.text_embeddings import TextEmbeddingService
@@ -34,6 +35,7 @@ class IngestionService:
     def _create_content_hash(text: str) -> str:
         return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
+    @traceable(name="ingest_file", run_type="chain")
     def ingest_file(self, file_path: str) -> dict:
         path = Path(file_path).resolve()
         

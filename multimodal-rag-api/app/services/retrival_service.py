@@ -1,3 +1,5 @@
+from langsmith import traceable
+
 from app.embeddings.text_embeddings import TextEmbeddingService
 from app.vectorstore.pinecone import PineconeVectorStore
 from app.reranking.cross_encoder import CrossEncoderReranker
@@ -19,6 +21,7 @@ class RetrievalService:
         
         
 
+    @traceable(name="dense_retrieval", run_type="retriever")
     def retrieve(
         self,
         query: str,
@@ -41,6 +44,7 @@ class RetrievalService:
             document_id=document_id,
         )
         
+    @traceable(name="retrieve_reranked", run_type="retriever")
     def retrieve_reranked(
         self,
         query: str,
@@ -71,6 +75,7 @@ class RetrievalService:
             top_k=top_k,
         )
         
+    @traceable(name="retrieve_hybrid", run_type="retriever")
     def retrieve_hybrid(self,query: str,top_k: int = 5,candidate_k: int = 20,document_id: str | None = None,
     ) -> list[dict]:
 
@@ -105,6 +110,7 @@ class RetrievalService:
             ranked_lists=[dense_results, bm25_results],
             top_k=top_k,
         )
+    @traceable(name="retrieve_hybrid_reranked", run_type="retriever")
     def retrieve_hybrid_reranked(
         self,
         query: str,

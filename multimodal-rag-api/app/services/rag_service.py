@@ -1,4 +1,6 @@
 
+from langsmith import traceable
+
 from app.services.retrival_service import RetrievalService
 from app.services.generation_service import GenerationService
 
@@ -12,6 +14,7 @@ class RAGService:
         self.retrieval_service = retrieval_service
         self.generation_service = generation_service
 
+    @traceable(name="rag_answer", run_type="chain")
     def answer(
         self,
         question: str,
