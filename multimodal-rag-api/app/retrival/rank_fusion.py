@@ -1,6 +1,8 @@
 from collections import defaultdict
+from langsmith import traceable
 
 
+@traceable(name="reciprocal_rank_fusion", run_type="chain")
 def reciprocal_rank_fusion(
     ranked_lists: list[list[dict]],
     top_k: int = 10,

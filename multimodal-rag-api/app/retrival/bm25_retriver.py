@@ -2,6 +2,7 @@ import re
 from threading import RLock
 
 from rank_bm25 import BM25Okapi
+from langsmith import traceable
 
 from app.core.database import SessionLocal
 from app.repositories.document_chunk_repository import (
@@ -64,6 +65,7 @@ class BM25Retriever:
         with self._lock:
             self._cache[document_id] = self._build_index(document_id)
 
+    @traceable(name="bm25_search", run_type="retriever")
     def search(
         self,
         query: str,
