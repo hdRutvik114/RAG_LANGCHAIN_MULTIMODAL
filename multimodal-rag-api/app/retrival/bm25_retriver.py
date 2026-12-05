@@ -105,14 +105,17 @@ class BM25Retriever:
             chunk = chunks[i]
 
             results.append({
-                "id": chunk.vector_id,
-                "score": float(scores[i]),
-                "text": chunk.text,
-                "source": sources[i],
-                "page": chunk.page,
-                "document_id": chunk.document_id,
-                "content_hash": chunk.content_hash,
-                "chunk_index": chunk.chunk_index,
-            })
+                       "id": chunk.vector_id,
+                       "score": float(scores[i]),
+                       "text": chunk.text,
+                       "source": sources[i],
+                       "page": chunk.page,
+                       "document_id": chunk.document_id,
+                       "content_hash": chunk.content_hash,
+                       "chunk_index": chunk.chunk_index,
+                       "content_type": chunk.content_type,
+                       "asset_id": chunk.asset_id,
+                       "metadata": chunk.chunk_metadata or {},
+                  })
 
         return results
