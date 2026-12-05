@@ -5,10 +5,10 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     String,
-    Text,
+    text as sql_text,
     UniqueConstraint,
     func,
-    text,
+    Text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
@@ -92,7 +92,7 @@ class DocumentAsset(Base):
         JSONB,
         nullable=False,
         default=dict,
-        server_default=text("'{}'::jsonb"),
+        server_default=sql_text("'{}'::jsonb"),
     )
 
     created_at: Mapped[datetime] = mapped_column(
@@ -141,7 +141,7 @@ class DocumentChunk(Base):
         String(32),
         nullable=False,
         default="text",
-        server_default=text("'text'"),
+        server_default=sql_text("'text'"),
     )
 
     asset_id: Mapped[str | None] = mapped_column(
@@ -156,7 +156,7 @@ class DocumentChunk(Base):
         JSONB,
         nullable=False,
         default=dict,
-        server_default=text("'{}'::jsonb"),
+        server_default=sql_text("'{}'::jsonb"),
     )
 
     created_at: Mapped[datetime] = mapped_column(
