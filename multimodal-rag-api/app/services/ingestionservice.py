@@ -27,6 +27,7 @@ class IngestionService:
     @staticmethod
     def _create_document_id(file_path: str) -> str:
         normalized_path = str(Path(file_path).resolve()).lower()
+        print(f"Normalized path for hashing: {normalized_path}")
         return hashlib.sha256(
             normalized_path.encode("utf-8")
         ).hexdigest()
@@ -38,7 +39,7 @@ class IngestionService:
     @traceable(name="ingest_file", run_type="chain")
     def ingest_file(self, file_path: str) -> dict:
         path = Path(file_path).resolve()
-        
+        print(f"Processing file: {path}")
         
         if path.suffix.lower() == ".pdf":
             documents = load_pdf_documents(str(path))
@@ -78,6 +79,7 @@ class IngestionService:
                 and record.current_content_hash == content_hash
                 and record.status == "completed"
             ):
+                print(f"Skipping file: {path}")
                 return {
                     "filename": source,
                     "document_id": document_id,
