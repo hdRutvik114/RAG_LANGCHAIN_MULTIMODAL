@@ -80,8 +80,8 @@ class BM25Retriever:
             raise ValueError("top_k must be between 1 and 50")
 
         query_tokens = self._tokenize(query)
-
-        if not query_tokens:
+        query_tokens = [token for token in query_tokens if token]  # Remove empty tokens
+        if not query_tokens :
             return []
 
         index = self._get_index(document_id)
