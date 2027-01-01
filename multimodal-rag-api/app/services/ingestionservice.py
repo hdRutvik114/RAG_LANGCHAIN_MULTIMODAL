@@ -13,7 +13,9 @@ from app.models.document import Document as DocumentRecord, DocumentChunk
 from app.repositories.document_repository import DocumentRepository
 from app.repositories.document_chunk_repository import DocumentChunkRepository
 from app.vectorstore.pinecone import PineconeVectorStore
-
+from app.ingestion.image_extractor import extract_pdf_images
+from app.models.document import DocumentAsset
+from app.repositories.document_asset_repository import DocumentAssetRepository
 
 class IngestionService:
     def __init__(
@@ -66,8 +68,28 @@ class IngestionService:
         )
 
         document_id = self._create_document_id(str(path))
-        content_hash = self._create_content_hash(full_text)
         source = path.name
+        
+        # Extract original PDF images.
+        image_assets = []
+        
+        if path.suffix.lower() == ".pdf":
+            image_assets = extract_pdf_images(
+                file_path=str(path),
+                output_dir="storage/images",
+                document_id=document_id,
+            )
+        
+        # Include image hashes so image-only changes trigger reingestion.
+        image_hashes = sorted(
+            asset["content_hash"] for asset in image_assets
+        )
+        
+        combined_content = (
+            full_text + "\n" + "\n".join(image_hashes)
+        )
+        
+        content_hash = self._create_content_hash(combined_content)
 
         # Read the existing registry record and mark ingestion as processing.
         with SessionLocal() as session:
@@ -178,6 +200,32 @@ class IngestionService:
                 ]
 
                 chunk_repository.create_many(chunk_records)
+                asset_repository = DocumentAssetRepository(session)
+
+                for asset in image_assets:
+                    existing_asset = asset_repository.get_by_asset_id(
+                        asset["asset_id"]
+                    )
+                
+                    if existing_asset is None:
+                        asset_repository.create(
+                            DocumentAsset(
+                                asset_id=asset["asset_id"],
+                                document_id=document_id,
+                                page=asset["page"],
+                                asset_type=asset["asset_type"],
+                                storage_key=asset["storage_key"],
+                                mime_type=asset["mime_type"],
+                                content_hash=asset["content_hash"],
+                                asset_metadata={
+                                    "width": asset["width"],
+                                    "height": asset["height"],
+                                    "xref": asset["xref"],
+                                    "image_index": asset["image_index"],
+                                    "bbox": list(asset["bbox"]),
+                                },
+                            )
+                        )
 
                 record.current_content_hash = content_hash
                 record.status = "completed"
@@ -195,6 +243,8 @@ class IngestionService:
 
                 with SessionLocal() as session:
                     chunk_repository = DocumentChunkRepository(session)
+                    
+                    
                     chunk_repository.delete_document_version(
                         document_id=document_id,
                         content_hash=previous_hash,
