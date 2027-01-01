@@ -2,7 +2,7 @@ import fitz
 from pathlib import Path
 from langchain_core.documents import Document
 from langsmith import traceable
-
+import pymupdf
 
 @traceable(name="load_pdf_documents", run_type="parser")
 def load_pdf_documents(file_path: str) -> list[Document]:
@@ -13,7 +13,7 @@ def load_pdf_documents(file_path: str) -> list[Document]:
 
     documents = []
 
-    with fitz.open(str(path)) as pdf:
+    with pymupdf.open(str(path)) as pdf:
         for page_number, page in enumerate(pdf, start=1):
             text = page.get_text("text").strip()
 
